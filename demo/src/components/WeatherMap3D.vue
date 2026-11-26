@@ -2386,7 +2386,7 @@ function setClockSpeed(speed) {
   clockSpeed = Number(speed) || 1
 }
 
-defineExpose({ getMode, getCurrentProvinceWeather, getBusinessClock, predictProvinceTimeline, setClockPhase, setClockPaused, setClockSpeed })
+defineExpose({ getMode, getCurrentProvinceWeather, getBusinessClock, predictProvinceTimeline, setClockPhase, setClockPaused, setClockSpeed, applyProvinceWeather })
 
 /** 更新气旋实时状态面板数据（节流更新，减少响应式开销） */
 let lastCycloneStateUpdate = 0
@@ -2644,6 +2644,16 @@ function onProvinceWeatherChange() {
   rebuildRainRegions(manualWeather.value)
   rebuildLightning(manualWeather.value)
   updateWeatherTex()
+}
+
+/** 实验回放：用给定省份天气直接进入手动模式（只喂数据，不改渲染内核） */
+function applyProvinceWeather(map) {
+  mode.value = 'manual'
+  manualWeather.value = { ...(map || {}) }
+  rebuildRainRegions(manualWeather.value)
+  rebuildLightning(manualWeather.value)
+  updateWeatherTex()
+  cycloneStates.value = []
 }
 
 /* ==================== 自定义气旋 ==================== */
